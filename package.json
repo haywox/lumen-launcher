@@ -2,7 +2,7 @@
   "name": "lumen-launcher",
   "productName": "Lumen Launcher",
   "version": "1.0.0",
-  "description": "Un launcher Minecraft \u00e9l\u00e9gant inspir\u00e9 de macOS : instances, mods, modpacks, comptes Microsoft.",
+  "description": "Un launcher Minecraft élégant inspiré de macOS : instances, mods, modpacks, comptes Microsoft.",
   "main": "main.js",
   "author": "hugo",
   "license": "MIT",
@@ -34,6 +34,12 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.png",
@@ -48,6 +54,13 @@
       "shortcutName": "Lumen Launcher",
       "artifactName": "Installer-Lumen-Launcher.exe",
       "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Lumen-Launcher-Portable.exe"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/haywox/lumen-launcher.git"
   }
 }

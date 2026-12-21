@@ -13,6 +13,8 @@ Instances Vanilla, Fabric, Quilt, Forge et NeoForge · Mods et modpacks Modrinth
 ![Modrinth](https://img.shields.io/badge/Modrinth-int%C3%A9gr%C3%A9-1bd96a?logo=modrinth&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-blue)
 
+[**⬇️ Télécharger pour Windows**](https://github.com/haywox/lumen-launcher/releases/latest/download/Installer-Lumen-Launcher.exe) · [Version portable](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Portable.exe)
+
 <img src="docs/bibliotheque.png" alt="Bibliothèque" width="860">
 
 </div>
@@ -61,14 +63,18 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 - **Comptes Microsoft** (fenêtre officielle, jeton chiffré sur ton PC) et comptes hors ligne
 - Thème auto, clair ou sombre, couleur d'accent et fond d'écran au choix
 
-## 🚀 Installation
+## 🚀 Télécharger
 
-### Le plus simple : l'installateur
-Lance `Installer-Lumen-Launcher.exe` : il installe tout, crée un raccourci sur le Bureau et ouvre le launcher.
+| | Fichier | Pour qui ? |
+|---|---|---|
+| 💿 **Installateur** | [**Installer-Lumen-Launcher.exe**](https://github.com/haywox/lumen-launcher/releases/latest/download/Installer-Lumen-Launcher.exe) | Recommandé : installe Lumen en un clic, avec raccourcis Bureau et menu Démarrer |
+| 🎒 **Portable** | [**Lumen-Launcher-Portable.exe**](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Portable.exe) | Aucune installation : double-clique et joue (pratique sur une clé USB) |
+
+Toutes les versions sont sur la page [Releases](https://github.com/haywox/lumen-launcher/releases).
 
 > Windows peut afficher « Windows a protégé votre ordinateur », car l'installateur n'est pas signé. Clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 
-### Depuis le code
+## 🛠️ Depuis le code
 1. Installe [Node.js](https://nodejs.org) (version LTS)
 2. Double-clique sur **`Lancer.bat`**, ou lance :
    ```bash
