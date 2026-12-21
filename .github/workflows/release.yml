@@ -10,8 +10,31 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    name: Construire (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            args: --win --x64
+            files: |
+              dist/Installer-Lumen-Launcher.exe
+              dist/Lumen-Launcher-Portable.exe
+          - name: macOS
+            os: macos-latest
+            args: --mac
+            files: |
+              dist/Lumen-Launcher-macOS-*.dmg
+              dist/Lumen-Launcher-macOS-*-Portable.zip
+          - name: Linux
+            os: ubuntu-latest
+            args: --linux
+            files: |
+              dist/Lumen-Launcher-Linux-Portable.AppImage
+              dist/Lumen-Launcher-Linux.deb
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,28 +46,51 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Construire l'installateur et la version portable
-        run: npx electron-builder --win --x64 --publish never
+      - name: Construire
+        run: npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
 
-      - name: Publier sur GitHub Releases
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', '1.0.0') }}
+          name: lumen-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    name: Publier sur GitHub Releases
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           name: Lumen Launcher ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           make_latest: true
+          files: out/*
           body: |
             ## ⬇️ Télécharger
 
-            - 💿 **Installer-Lumen-Launcher.exe** : recommandé, installe Lumen en un clic (raccourcis Bureau et menu Démarrer).
-            - 🎒 **Lumen-Launcher-Portable.exe** : aucune installation, double-clique et joue.
+            | Système | Installable | Portable (sans installation) |
+            |---|---|---|
+            | 🪟 Windows | **Installer-Lumen-Launcher.exe** | **Lumen-Launcher-Portable.exe** |
+            | 🍎 macOS Apple Silicon (M1 et plus) | **Lumen-Launcher-macOS-arm64.dmg** | **Lumen-Launcher-macOS-arm64-Portable.zip** |
+            | 🍎 macOS Intel | **Lumen-Launcher-macOS-x64.dmg** | **Lumen-Launcher-macOS-x64-Portable.zip** |
+            | 🐧 Linux | **Lumen-Launcher-Linux.deb** (Debian, Ubuntu, Mint…) | **Lumen-Launcher-Linux-Portable.AppImage** |
 
-            > Windows peut afficher « Windows a protégé votre ordinateur » car l'application n'est pas signée : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+            > **Windows** : si « Windows a protégé votre ordinateur » s'affiche (application non signée), clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+            >
+            > **macOS** : l'application n'est pas signée par Apple. Au premier lancement, fais clic droit sur Lumen Launcher puis **Ouvrir**, ou autorise-la dans **Réglages Système > Confidentialité et sécurité**. Si macOS dit qu'elle est « endommagée », lance `xattr -cr "/Applications/Lumen Launcher.app"` dans le Terminal.
+            >
+            > **Linux** : pour l'AppImage, rends le fichier exécutable (`chmod +x Lumen-Launcher-Linux-Portable.AppImage`) puis double-clique dessus.
 
             ## ✨ Au programme
             - Instances Vanilla, Fabric, Quilt, Forge et NeoForge, Java automatique
             - Mods, packs de ressources, shaders et modpacks Modrinth en un clic
             - Création et gestion de serveurs (Vanilla, Paper, Fabric, Forge, NeoForge)
             - Comptes Microsoft et hors ligne, interface style macOS en clair ou sombre
-          files: |
-            dist/Installer-Lumen-Launcher.exe
-            dist/Lumen-Launcher-Portable.exe

@@ -202,7 +202,7 @@ async function launch({ instance, gameDir, auth, settings, emit }) {
   let javaPath = instance.javaPath || settings.javaPath || null;
   const javaMajor = (vanilla.javaVersion || {}).majorVersion || 8;
   if (!javaPath || !fs.existsSync(javaPath)) {
-    javaPath = await java.ensureJava(javaMajor, (t, p) => status(t, p ?? null));
+    javaPath = await java.ensureJava(javaMajor, (t, p) => status(t, p ?? null), { forceX64: !java.hasMacArm64Natives(vanilla) });
   }
   log(`[Lumen] Java : ${javaPath}`);
 
@@ -312,6 +312,7 @@ async function launch({ instance, gameDir, auth, settings, emit }) {
     jvm.push(...collect(resolved.arguments.jvm));
   } else {
     if (process.platform === 'win32') jvm.push('-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump');
+    if (process.platform === 'darwin') jvm.push('-XstartOnFirstThread', '-Xdock:name=Minecraft');
     jvm.push(`-Djava.library.path=${nativesDir}`, '-cp', vars.classpath);
   }
 

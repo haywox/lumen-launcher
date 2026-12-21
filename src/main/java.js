@@ -28,14 +28,14 @@ function normalizeMajor(major) {
   return m;
 }
 
-function adoptiumTarget() {
+function adoptiumTarget(forceX64 = false) {
   const os = { win32: 'windows', darwin: 'mac', linux: 'linux' }[process.platform] || 'linux';
-  const arch = { x64: 'x64', arm64: 'aarch64', ia32: 'x32' }[process.arch] || 'x64';
+  const arch = forceX64 ? 'x64' : ({ x64: 'x64', arm64: 'aarch64', ia32: 'x32' }[process.arch] || 'x64');
   return { os, arch };
 }
 
-async function installJava(major, onStatus) {
-  const { os, arch } = adoptiumTarget();
+async function installJava(major, onStatus, forceX64 = false) {
+  const { os, arch } = adoptiumTarget(forceX64);
   const query = a => `https://api.adoptium.net/v3/assets/latest/${major}/hotspot?architecture=${a}&image_type=jre&os=${os}&vendor=eclipse`;
   let assets = await getJSON(query(arch));
   if (!assets.length && arch === 'aarch64') assets = await getJSON(query('x64')); // ex. Java 8 sur Mac Apple Silicon
@@ -54,7 +54,7 @@ async function installJava(major, onStatus) {
     throw new Error('Archive Java corrompue, réessaie');
   }
   onStatus && onStatus(`Installation de Java ${major}…`);
-  const dest = paths.runtime(`java-${major}`);
+  const dest = paths.runtime(forceX64 ? `java-${major}-x64` : `java-${major}`);
   fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(dest, { recursive: true });
   if (pkg.name.endsWith('.zip')) {
@@ -74,11 +74,18 @@ async function installJava(major, onStatus) {
 }
 
 // Renvoie le chemin de Java pour la version majeure demandée (le télécharge si besoin).
-async function ensureJava(major, onStatus) {
+// forceX64 : sur Mac Apple Silicon, les vieilles versions (sans natives arm64) tournent via Rosetta avec un Java Intel.
+async function ensureJava(major, onStatus, { forceX64 = false } = {}) {
   const m = normalizeMajor(major);
-  const existing = findJavaIn(paths.runtime(`java-${m}`));
+  const x64 = forceX64 && process.platform === 'darwin' && process.arch === 'arm64';
+  const existing = findJavaIn(paths.runtime(x64 ? `java-${m}-x64` : `java-${m}`));
   if (existing) return existing;
-  return installJava(m, onStatus);
+  return installJava(m, onStatus, x64);
+}
+
+// Vrai si la version de Minecraft fournit des bibliothèques natives pour Mac Apple Silicon.
+function hasMacArm64Natives(versionJson) {
+  return (versionJson.libraries || []).some(l => /natives-macos-arm64/.test(l.name) || (l.downloads && l.downloads.classifiers && l.downloads.classifiers['natives-macos-arm64']));
 }
 
 // Liste les Java gérés par le launcher.
@@ -87,7 +94,7 @@ function listManaged() {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir)
     .filter(d => d.startsWith('java-'))
-    .map(d => ({ major: Number(d.slice(5)), path: findJavaIn(path.join(dir, d)) }))
+    .map(d => ({ major: Number(d.slice(5).replace('-x64', '')), path: findJavaIn(path.join(dir, d)) }))
     .filter(j => j.path)
     .sort((a, b) => b.major - a.major);
 }
@@ -103,4 +110,4 @@ function testJava(javaPath) {
   });
 }
 
-module.exports = { ensureJava, listManaged, testJava, normalizeMajor };
+module.exports = { ensureJava, listManaged, testJava, normalizeMajor, hasMacArm64Natives };

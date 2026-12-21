@@ -9,11 +9,11 @@
 Instances Vanilla, Fabric, Quilt, Forge et NeoForge · Mods et modpacks Modrinth en un clic · Serveurs intégrés · Connexion Microsoft
 
 ![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?logo=windows&logoColor=white)
+![Plateformes](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-supported-555)
 ![Modrinth](https://img.shields.io/badge/Modrinth-int%C3%A9gr%C3%A9-1bd96a?logo=modrinth&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-blue)
 
-[**⬇️ Télécharger pour Windows**](https://github.com/haywox/lumen-launcher/releases/latest/download/Installer-Lumen-Launcher.exe) · [Version portable](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Portable.exe)
+[**⬇️ Télécharger**](#-télécharger) pour Windows, macOS et Linux
 
 <img src="docs/bibliotheque.png" alt="Bibliothèque" width="860">
 
@@ -65,14 +65,22 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 
 ## 🚀 Télécharger
 
-| | Fichier | Pour qui ? |
+Chaque système a une version **installable** et une version **portable** (aucune installation, pratique sur une clé USB).
+
+| Système | Installable | Portable |
 |---|---|---|
-| 💿 **Installateur** | [**Installer-Lumen-Launcher.exe**](https://github.com/haywox/lumen-launcher/releases/latest/download/Installer-Lumen-Launcher.exe) | Recommandé : installe Lumen en un clic, avec raccourcis Bureau et menu Démarrer |
-| 🎒 **Portable** | [**Lumen-Launcher-Portable.exe**](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Portable.exe) | Aucune installation : double-clique et joue (pratique sur une clé USB) |
+| 🪟 **Windows** | [Installer-Lumen-Launcher.exe](https://github.com/haywox/lumen-launcher/releases/latest/download/Installer-Lumen-Launcher.exe) | [Lumen-Launcher-Portable.exe](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Portable.exe) |
+| 🍎 **macOS** Apple Silicon (M1 et plus) | [Lumen-Launcher-macOS-arm64.dmg](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-macOS-arm64.dmg) | [Lumen-Launcher-macOS-arm64-Portable.zip](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-macOS-arm64-Portable.zip) |
+| 🍎 **macOS** Intel | [Lumen-Launcher-macOS-x64.dmg](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-macOS-x64.dmg) | [Lumen-Launcher-macOS-x64-Portable.zip](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-macOS-x64-Portable.zip) |
+| 🐧 **Linux** | [Lumen-Launcher-Linux.deb](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Linux.deb) (Debian, Ubuntu, Mint…) | [Lumen-Launcher-Linux-Portable.AppImage](https://github.com/haywox/lumen-launcher/releases/latest/download/Lumen-Launcher-Linux-Portable.AppImage) |
 
 Toutes les versions sont sur la page [Releases](https://github.com/haywox/lumen-launcher/releases).
 
-> Windows peut afficher « Windows a protégé votre ordinateur », car l'installateur n'est pas signé. Clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+> **Windows** : si « Windows a protégé votre ordinateur » s'affiche (application non signée), clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+>
+> **macOS** : l'application n'est pas signée par Apple. Au premier lancement, fais clic droit sur Lumen Launcher puis **Ouvrir**, ou autorise-la dans **Réglages Système > Confidentialité et sécurité**. Si macOS la dit « endommagée », lance `xattr -cr "/Applications/Lumen Launcher.app"` dans le Terminal. Sur Apple Silicon, les vieilles versions de Minecraft (avant 1.19) passent par Rosetta, que macOS propose d'installer.
+>
+> **Linux** : rends l'AppImage exécutable (`chmod +x Lumen-Launcher-Linux-Portable.AppImage`, ou clic droit > Propriétés), puis double-clique dessus. Pour le .deb : `sudo apt install ./Lumen-Launcher-Linux.deb`.
 
 ## 🛠️ Depuis le code
 1. Installe [Node.js](https://nodejs.org) (version LTS)
