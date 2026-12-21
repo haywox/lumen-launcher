@@ -82,7 +82,8 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.games",
-      "identity": null
+      "identity": null,
+      "artifactName": "Lumen-Launcher-macOS-${arch}-Portable.${ext}"
     },
     "dmg": {
       "title": "Lumen Launcher",
@@ -107,9 +108,6 @@
       "category": "Game",
       "maintainer": "haywox",
       "synopsis": "Launcher Minecraft style macOS"
-    },
-    "zip": {
-      "artifactName": "Lumen-Launcher-macOS-${arch}-Portable.zip"
     },
     "appImage": {
       "artifactName": "Lumen-Launcher-Linux-Portable.AppImage"
