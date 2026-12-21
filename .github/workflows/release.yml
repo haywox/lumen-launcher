@@ -1,0 +1,50 @@
+name: Publier une version
+
+# Se lance quand on pousse un tag (ex. v1.0.0) ou à la main depuis l'onglet Actions.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Construire l'installateur et la version portable
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Publier sur GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', '1.0.0') }}
+          name: Lumen Launcher ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          make_latest: true
+          body: |
+            ## ⬇️ Télécharger
+
+            - 💿 **Installer-Lumen-Launcher.exe** : recommandé, installe Lumen en un clic (raccourcis Bureau et menu Démarrer).
+            - 🎒 **Lumen-Launcher-Portable.exe** : aucune installation, double-clique et joue.
+
+            > Windows peut afficher « Windows a protégé votre ordinateur » car l'application n'est pas signée : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+            ## ✨ Au programme
+            - Instances Vanilla, Fabric, Quilt, Forge et NeoForge, Java automatique
+            - Mods, packs de ressources, shaders et modpacks Modrinth en un clic
+            - Création et gestion de serveurs (Vanilla, Paper, Fabric, Forge, NeoForge)
+            - Comptes Microsoft et hors ligne, interface style macOS en clair ou sombre
+          files: |
+            dist/Installer-Lumen-Launcher.exe
+            dist/Lumen-Launcher-Portable.exe
