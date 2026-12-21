@@ -1,0 +1,53 @@
+{
+  "name": "lumen-launcher",
+  "productName": "Lumen Launcher",
+  "version": "1.0.0",
+  "description": "Un launcher Minecraft \u00e9l\u00e9gant inspir\u00e9 de macOS : instances, mods, modpacks, comptes Microsoft.",
+  "main": "main.js",
+  "author": "hugo",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "msmc": "^5.0.5"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "fr.hugo.lumenlauncher",
+    "productName": "Lumen Launcher",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lumen Launcher",
+      "artifactName": "Installer-Lumen-Launcher.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
