@@ -135,7 +135,7 @@ function viewBedrock(view) {
       ${i.favorite ? `<span class="fav">${icon('starFill', 16)}</span>` : ''}${busy ? '<span class="live">EN JEU</span>' : ''}
       <div class="art" style="${instBg(i)}"><span class="emoji">${esc((i.icon || {}).emoji || '🧊')}</span><button class="play-fab" data-play title="Jouer">${busy ? '<span class="spinner"></span>' : icon('play', 18)}</button></div>
       <div class="name">${esc(i.name)}</div>
-      <div class="meta"><span class="badge bedrock">${BEDROCK_EDITIONS[i.edition].emoji} ${BEDROCK_EDITIONS[i.edition].name}</span><span>${i.lastPlayed ? 'joué ' + ago(i.lastPlayed) : 'jamais lancé'}</span></div>
+      <div class="meta"><span class="badge bedrock">${BEDROCK_EDITIONS[i.edition].emoji} ${BEDROCK_EDITIONS[i.edition].name}</span>${i.playTime ? `<span>${playtime(i.playTime)}</span>` : ''}</div>
     </div>`;
   }).join('')}</div>`;
   view.innerHTML = html;

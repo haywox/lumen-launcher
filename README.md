@@ -4,26 +4,37 @@
 
 # Lumen Launcher
 
-**Un launcher Minecraft élégant, au style macOS « Liquid Glass ».**
+**Un launcher Minecraft élégant, au style macOS « Liquid Glass ». Java et Bedrock, au même endroit.**
 
-Instances Vanilla, Fabric, Quilt, Forge et NeoForge · Mods et modpacks Modrinth en un clic · Serveurs intégrés · Connexion Microsoft
+Instances Java (Vanilla, Fabric, Quilt, Forge, NeoForge) · Instances Bedrock avec add-ons · Mods et modpacks Modrinth en un clic · Serveurs intégrés · Mise à jour automatique
 
-![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)
+[![Version](https://img.shields.io/github/v/release/haywox/lumen-launcher?label=version&color=0a84ff)](https://github.com/haywox/lumen-launcher/releases/latest)
 ![Plateformes](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-supported-555)
+![Java](https://img.shields.io/badge/Minecraft-Java-e76f00)
+![Bedrock](https://img.shields.io/badge/Minecraft-Bedrock-64d2ff)
 ![Modrinth](https://img.shields.io/badge/Modrinth-int%C3%A9gr%C3%A9-1bd96a?logo=modrinth&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-blue)
 
-[**⬇️ Télécharger**](#-télécharger) pour Windows, macOS et Linux
+### [⬇️ Télécharger Lumen](#-télécharger)
+Windows · macOS · Linux, en version installable ou portable
 
-<img src="docs/bibliotheque.png" alt="Bibliothèque" width="860">
+<img src="docs/bibliotheque.png" alt="Instances Java" width="860">
 
 </div>
 
 ---
 
+## 🆕 Nouveautés de la version 1.1
+
+- 🧊 **Minecraft Bedrock** (Windows) : des instances Bedrock bien séparées des instances Java, chacune avec ses mondes, add-ons, packs de textures et réglages. Glisse un `.mcaddon`, un `.mcpack` ou un `.mcworld` : Lumen range tout au bon endroit.
+- 🔄 **Mise à jour automatique** : Lumen télécharge les nouvelles versions tout seul et les installe au prochain redémarrage.
+- 🧭 Barre latérale réorganisée : **Java** et **Bedrock** d'un côté, les outils de l'autre.
+
+Toutes les versions : [page Releases](https://github.com/haywox/lumen-launcher/releases).
+
 ## ✨ Pourquoi Lumen ?
 
-Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod loaders, Modrinth, Java automatique) dans une interface pensée pour être **belle, simple et intuitive** : verre dépoli, fond animé, thème clair ou sombre, animations douces et tout en français.
+Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod loaders, Modrinth, Java automatique) dans une interface pensée pour être **belle, simple et intuitive** : verre dépoli, fond animé, thème clair ou sombre, animations douces et tout en français. Et il gère aussi **Minecraft Bedrock**, avec le même système d'instances.
 
 ## 📸 Aperçu
 
@@ -35,13 +46,13 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 |---|---|
 | <img src="docs/serveur-console.png" alt="Console serveur"> | <img src="docs/reglages-sombre.png" alt="Réglages sombres"> |
 
-| Instances Bedrock | Packs d'une instance Bedrock |
+| Instances Bedrock | Packs de textures d'une instance Bedrock |
 |---|---|
 | <img src="docs/bedrock.png" alt="Instances Bedrock"> | <img src="docs/bedrock-packs.png" alt="Packs Bedrock"> |
 
 ## 🎮 Fonctionnalités
 
-### Instances
+### Instances Java
 - Autant d'installations que tu veux, chacune avec ses mods, mondes et réglages
 - **Vanilla, Fabric, Quilt, Forge et NeoForge**, avec choix de la version du loader
 - Icône personnalisée (emoji et dégradé, ou ton image), favoris, groupes, recherche, vue grille ou liste
@@ -102,12 +113,13 @@ Toutes les versions sont sur la page [Releases](https://github.com/haywox/lumen-
    npm start
    ```
 3. Pour fabriquer l'installateur : **`Creer-installateur.bat`** (ou `npm run dist`). Le fichier `.exe` arrive dans `dist/`.
+4. Pour publier une nouvelle version : change `version` dans `package.json`, pousse sur `main`, puis lance le workflow **Publier une version** (onglet Actions). Il construit Windows, macOS et Linux et crée la release ; les launchers déjà installés se mettent à jour tout seuls.
 
 ## ⌨️ Raccourcis
 
 | Raccourci | Action |
 |---|---|
-| `Ctrl + N` | Nouvelle instance |
+| `Ctrl + N` | Nouvelle instance (Java ou Bedrock selon la page) |
 | `Ctrl + F` | Rechercher |
 | `Ctrl + ,` | Réglages |
 | `Ctrl + 1 / 2 / 3 / 4` | Java / Serveurs / Découvrir / Bedrock |
@@ -132,10 +144,18 @@ src/main/            Le cœur du launcher
   modrinth.js        Recherche, installation, mises à jour, modpacks
   instances.js       Instances, contenu, mondes, captures
   servers.js         Serveurs : installation, réglages, joueurs
+  bedrock.js         Instances Bedrock : bascule des données, add-ons, mondes
+  updater.js         Mise à jour automatique du launcher
 src/renderer/        L'interface (HTML, CSS et JavaScript, sans framework)
+  app.js             Instances Java, Découvrir, comptes, réglages
+  servers-ui.js      Serveurs
+  bedrock-ui.js      Instances Bedrock
 ```
 
-Les données sont stockées dans `%APPDATA%\LumenLauncher`. Les fichiers du jeu sont partagés entre les instances pour économiser de la place.
+Les données sont stockées dans `%APPDATA%\LumenLauncher` (instances Java dans `instances`, instances Bedrock dans `bedrock`). Les fichiers du jeu Java sont partagés entre les instances pour économiser de la place.
+
+### Comment marchent les instances Bedrock ?
+Bedrock ne sait pas lire plusieurs dossiers de données. Quand tu cliques sur **Jouer**, Lumen renomme tes dossiers Bedrock habituels (`%APPDATA%\Minecraft Bedrock\Users\…\com.mojang`) en `com.mojang.lumen-original`, met ceux de l'instance à leur place, lance le jeu, puis remet tout comme avant dès que le jeu se ferme. Rien n'est jamais supprimé ; si le PC s'éteint pendant une partie, Lumen remet tout en place à son prochain démarrage.
 
 ---
 
