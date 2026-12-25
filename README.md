@@ -46,9 +46,13 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 |---|---|
 | <img src="docs/serveur-console.png" alt="Console serveur"> | <img src="docs/reglages-sombre.png" alt="Réglages sombres"> |
 
-| Instances Bedrock | Packs de textures d'une instance Bedrock |
+| Créer un serveur | Instances Bedrock |
 |---|---|
-| <img src="docs/bedrock.png" alt="Instances Bedrock"> | <img src="docs/bedrock-packs.png" alt="Packs Bedrock"> |
+| <img src="docs/nouveau-serveur.png" alt="Nouveau serveur"> | <img src="docs/bedrock.png" alt="Instances Bedrock"> |
+
+| Nouvelle instance Bedrock | Packs de textures d'une instance Bedrock |
+|---|---|
+| <img src="docs/bedrock-nouvelle.png" alt="Nouvelle instance Bedrock"> | <img src="docs/bedrock-packs.png" alt="Packs Bedrock"> |
 
 ## 🎮 Fonctionnalités
 
