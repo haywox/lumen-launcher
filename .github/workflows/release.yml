@@ -21,19 +21,23 @@ jobs:
             args: --win --x64
             files: |
               dist/Installer-Lumen-Launcher.exe
+              dist/Installer-Lumen-Launcher.exe.blockmap
               dist/Lumen-Launcher-Portable.exe
+              dist/latest.yml
           - name: macOS
             os: macos-latest
             args: --mac
             files: |
               dist/Lumen-Launcher-macOS-*.dmg
               dist/Lumen-Launcher-macOS-*-Portable.zip
+              dist/latest-mac.yml
           - name: Linux
             os: ubuntu-latest
             args: --linux
             files: |
               dist/Lumen-Launcher-Linux-Portable.AppImage
               dist/Lumen-Launcher-Linux.deb
+              dist/latest-linux.yml
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +66,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      # La version publiée est celle de package.json (ex. 1.1.0 -> v1.1.0)
+      - name: Lire la version
+        id: v
+        shell: bash
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -69,8 +81,8 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
-          name: Lumen Launcher ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || steps.v.outputs.tag }}
+          name: Lumen Launcher ${{ github.ref_type == 'tag' && github.ref_name || steps.v.outputs.tag }}
           make_latest: true
           files: out/*
           body: |
@@ -89,7 +101,11 @@ jobs:
             >
             > **Linux** : pour l'AppImage, rends le fichier exécutable (`chmod +x Lumen-Launcher-Linux-Portable.AppImage`) puis double-clique dessus.
 
+            > **Mises à jour** : l'installateur Windows et l'AppImage Linux se mettent à jour tout seuls. Les autres versions te préviennent quand une nouvelle version sort.
+
             ## ✨ Au programme
+            - 🧊 **Nouveau : Minecraft Bedrock (Windows)**, avec des instances séparées (mondes, add-ons, packs) et l'import des .mcpack, .mcaddon et .mcworld
+            - 🔄 **Nouveau : mise à jour automatique du launcher**
             - Instances Vanilla, Fabric, Quilt, Forge et NeoForge, Java automatique
             - Mods, packs de ressources, shaders et modpacks Modrinth en un clic
             - Création et gestion de serveurs (Vanilla, Paper, Fabric, Forge, NeoForge)

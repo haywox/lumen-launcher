@@ -294,28 +294,41 @@ function renderSidebar() {
   const acc = activeAccount();
   const fav = state.instances.filter(i => i.favorite);
   const recent = state.instances.filter(i => i.lastPlayed).slice(0, 5);
+  const bedFav = state.bedrock.filter(i => i.favorite);
+  const bedItem = i => `<div class="nav-item ${state.view === 'bedrockInstance' && state.bedrockId === i.id ? 'active' : ''}" data-bed="${esc(i.id)}"><div class="mini-icon" style="${instBg(i)}">${esc((i.icon || {}).emoji || '🧊')}</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.name)}</span><span class="tiny-tag">BE</span>${bedrockBusy(i.id) ? '<span class="run-dot"></span>' : ''}</div>`;
   const navItem = (view, ic, label, extra = '') => `<div class="nav-item ${state.view === view ? 'active' : ''}" data-nav="${view}">${icon(ic, 17)}<span>${label}</span>${extra}</div>`;
   const instItem = i => `<div class="nav-item ${state.view === 'instance' && state.instanceId === i.id ? 'active' : ''}" data-inst="${esc(i.id)}"><div class="mini-icon" style="${instBg(i)}">${i.iconUrl ? `<img src="${safeImg(i.iconUrl)}">` : esc((i.icon || {}).emoji || '🌲')}</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.name)}</span>${state.running.has(i.id) ? '<span class="run-dot"></span>' : ''}</div>`;
   const srvItem = x => `<div class="nav-item ${state.view === 'server' && state.serverId === x.id ? 'active' : ''}" data-srv="${esc(x.id)}"><div class="mini-icon" style="${instBg(x)}">${esc((x.icon || {}).emoji || '🏰')}</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>${x.state !== 'stopped' ? `<span class="run-dot ${x.state === 'running' ? '' : 'amber'}"></span>` : ''}</div>`;
   sb.innerHTML = `
     ${isMac ? '<div class="traffic mac"></div>' : `<div class="traffic"><button class="close" data-win="close"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button><button class="min" data-win="minimize"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button><button class="max" data-win="maximize"><svg viewBox="0 0 10 10"><path d="M3 7V3h4M7 3v4H3" stroke-width="2"/></svg></button></div>`}
     <div class="side-scroll">
-      ${navItem('library', 'grid', 'Bibliothèque', `<span class="count">${state.instances.length}</span>`)}
+      <div class="side-section" style="margin-top:2px">Jouer</div>
+      ${navItem('library', 'grid', 'Java', `<span class="count">${state.instances.length}</span>`)}
+      ${navItem('bedrock', 'cube', 'Bedrock', bedrockSession() ? '<span class="run-dot"></span>' : `<span class="count">${state.bedrock.length || ''}</span>`)}
+      <div class="side-section">Outils</div>
       ${navItem('servers', 'server', 'Serveurs', state.servers.some(x => x.state !== 'stopped') ? '<span class="run-dot"></span>' : `<span class="count">${state.servers.length || ''}</span>`)}
       ${navItem('discover', 'compass', 'Découvrir')}
       ${navItem('accounts', 'person', 'Comptes')}
       ${navItem('settings', 'gear', 'Réglages')}
       ${fav.length ? `<div class="side-section">Favoris</div>${fav.map(instItem).join('')}` : ''}
       ${recent.filter(i => !i.favorite).length ? `<div class="side-section">Récemment joué</div>${recent.filter(i => !i.favorite).map(instItem).join('')}` : ''}
+      ${bedFav.length ? `<div class="side-section">Bedrock</div>${bedFav.map(bedItem).join('')}` : ''}
       ${state.servers.length ? `<div class="side-section">Serveurs</div>${state.servers.slice(0, 6).map(srvItem).join('')}` : ''}
     </div>
+    ${updatePill()}
     <div class="account-chip" data-account-chip>
       <img class="avatar" src="${esc(avatarUrl(acc))}" alt="">
       <div style="min-width:0;flex:1"><div class="name">${acc ? esc(acc.name) : 'Aucun compte'}</div><div class="sub">${acc ? (acc.type === 'msa' ? 'Compte Microsoft' : 'Hors ligne') : 'Cliquer pour se connecter'}</div></div>
       ${icon('down', 14, 'muted')}
     </div>`;
+  const up = $('[data-update]', sb);
+  if (up) up.addEventListener('click', () => (state.update.state === 'ready' ? api.call('update:install') : api.call('update:openPage')));
   $$('[data-win]', sb).forEach(b => b.addEventListener('click', () => api.win[b.dataset.win]()));
   $$('[data-nav]', sb).forEach(n => n.addEventListener('click', () => go(n.dataset.nav)));
+  $$('[data-bed]', sb).forEach(n => {
+    n.addEventListener('click', () => go('bedrockInstance', { bedrockId: n.dataset.bed }));
+    n.addEventListener('contextmenu', e => { e.preventDefault(); bedrockMenu(state.bedrock.find(i => i.id === n.dataset.bed), e.clientX, e.clientY); });
+  });
   $$('[data-srv]', sb).forEach(n => n.addEventListener('click', () => go('server', { serverId: n.dataset.srv, serverTab: state.serverId === n.dataset.srv ? state.serverTab : 'console' })));
   $$('[data-inst]', sb).forEach(n => {
     n.addEventListener('click', () => go('instance', { instanceId: n.dataset.inst, tab: state.instanceId === n.dataset.inst ? state.tab : defaultTab(n.dataset.inst) }));
@@ -343,7 +356,7 @@ function renderToolbar() {
   const v = state.view;
   if (v === 'library') {
     tb.innerHTML = `
-      <div class="title-wrap"><div class="page-title">Bibliothèque</div><div class="page-sub">${state.instances.length} instance${state.instances.length > 1 ? 's' : ''}${state.running.size ? ` · ${state.running.size} en cours` : ''}</div></div>
+      <div class="title-wrap"><div class="page-title">Instances Java</div><div class="page-sub">${state.instances.length} instance${state.instances.length > 1 ? 's' : ''}${state.running.size ? ` · ${state.running.size} en cours` : ''}</div></div>
       <div class="spacer"></div>
       <label class="search">${icon('search', 15)}<input id="lib-search" placeholder="Rechercher" value="${esc(state.query)}"></label>
       <div class="pill-group"><button class="icon-btn ${state.layout === 'grid' ? 'on' : ''}" data-layout="grid" title="Grille">${icon('grid', 16)}</button><button class="icon-btn ${state.layout === 'list' ? 'on' : ''}" data-layout="list" title="Liste">${icon('list', 16)}</button></div>
@@ -354,6 +367,20 @@ function renderToolbar() {
     $$('[data-layout]', tb).forEach(b => b.addEventListener('click', () => { state.layout = b.dataset.layout; localStorage.setItem('layout', state.layout); renderToolbar(); renderView(); }));
     $('#btn-new').addEventListener('click', () => openCreator());
     $('#btn-import').addEventListener('click', importInstance);
+  } else if (v === 'bedrock') {
+    const n = state.bedrock.length;
+    tb.innerHTML = `<div class="title-wrap"><div class="page-title">Instances Bedrock</div><div class="page-sub">${n} instance${n > 1 ? 's' : ''}${bedrockSession() ? ' · 1 en cours' : ''}</div></div>
+      <div class="spacer"></div>
+      ${n ? `<label class="search">${icon('search', 15)}<input id="bed-search" placeholder="Rechercher" value="${esc(state.query)}"></label>` : ''}
+      ${state.bedrockStatus && state.bedrockStatus.supported ? `<button class="icon-btn accent" id="btn-new-bed" title="Nouvelle instance Bedrock">${icon('plus', 18)}</button>` : ''}`;
+    const inp = $('#bed-search');
+    if (inp) inp.addEventListener('input', () => { state.query = inp.value; renderView(); });
+    const nb = $('#btn-new-bed');
+    if (nb) nb.addEventListener('click', () => openBedrockCreator());
+  } else if (v === 'bedrockInstance') {
+    const inst = currentBedrock();
+    tb.innerHTML = `<button class="icon-btn" id="btn-back" title="Retour">${icon('back', 17)}</button><div class="title-wrap"><div class="page-title" style="font-size:17px">${esc(inst ? inst.name : '')}</div></div><div class="spacer"></div>`;
+    $('#btn-back').addEventListener('click', () => go('bedrock'));
   } else if (v === 'servers') {
     tb.innerHTML = `<div class="title-wrap"><div class="page-title">Serveurs</div><div class="page-sub">${state.servers.length} serveur${state.servers.length > 1 ? 's' : ''}${state.servers.filter(x => x.state === 'running').length ? ` · ${state.servers.filter(x => x.state === 'running').length} en ligne` : ''}</div></div><div class="spacer"></div><button class="btn primary" id="btn-new-srv">${icon('plus', 15)} Nouveau serveur</button>`;
     $('#btn-new-srv').addEventListener('click', () => openServerCreator());
@@ -376,7 +403,7 @@ function renderToolbar() {
 function renderView() {
   const view = $('#view');
   view.className = 'view';
-  const fn = { servers: viewServers, server: viewServer, library: viewLibrary, instance: viewInstance, discover: viewDiscover, accounts: viewAccounts, settings: viewSettings }[state.view];
+  const fn = { bedrock: viewBedrock, bedrockInstance: viewBedrockInstance, servers: viewServers, server: viewServer, library: viewLibrary, instance: viewInstance, discover: viewDiscover, accounts: viewAccounts, settings: viewSettings }[state.view];
   fn(view);
 }
 
@@ -1267,7 +1294,8 @@ async function viewSettings(view) {
       <div class="item"><div class="sym" style="background:#8e8e93">${icon('folder', 16)}</div><div class="lbl"><div class="t">Dossier des données</div><div class="d selectable">${esc(state.info.dataDir)}</div></div><div class="ctl"><button class="btn sm" id="st-data">Ouvrir</button></div></div>
     </div>
     <div class="group-title">À propos</div>
-    <div class="group"><div class="item"><div class="sym" style="background:linear-gradient(135deg,var(--accent),#bf5af2)">${icon('cube', 16)}</div><div class="lbl"><div class="t">Lumen Launcher ${esc(state.info.version)}</div><div class="d">Launcher Minecraft libre. Mods et modpacks fournis par Modrinth. Non affilié à Mojang ou Microsoft.</div></div></div></div>
+    <div class="group"><div class="item"><div class="sym" style="background:linear-gradient(135deg,var(--accent),#bf5af2)">${icon('cube', 16)}</div><div class="lbl"><div class="t">Lumen Launcher ${esc(state.info.version)}</div><div class="d">Launcher Minecraft libre. Mods et modpacks fournis par Modrinth. Non affilié à Mojang ou Microsoft.</div></div></div>
+      <div class="item"><div class="sym" style="background:var(--green)">${icon('download', 16)}</div><div class="lbl"><div class="t">Mises à jour</div><div class="d" id="up-desc">${esc(updateText())}</div></div><div class="ctl"><button class="btn sm" id="up-check">${icon('refresh', 13)} Rechercher</button></div></div></div>
   </div>`;
   $$('#st-theme button').forEach(b => b.addEventListener('click', async () => { await saveSettings({ theme: b.dataset.v }); viewSettings(view); }));
   $$('[data-c]', view).forEach(b => b.addEventListener('click', async () => { await saveSettings({ accent: b.dataset.c }); viewSettings(view); renderSidebar(); }));
@@ -1299,6 +1327,43 @@ async function viewSettings(view) {
   if (ja) ja.addEventListener('click', async () => { await saveSettings({ javaPath: '' }); viewSettings(view); });
 }
 
+/* ---------- Mises à jour ---------- */
+state.update = { state: 'idle' };
+function updateText() {
+  const u = state.update;
+  return {
+    checking: 'Recherche en cours…',
+    downloading: `Téléchargement de la version ${u.version || ''}… ${u.progress ? Math.round(u.progress * 100) + ' %' : ''}`,
+    ready: `Version ${u.version} prête : elle s’installera au prochain redémarrage.`,
+    manual: `La version ${u.version} est disponible.`,
+    uptodate: 'Tu as la dernière version.',
+    error: `Vérification impossible : ${u.error || ''}`,
+    dev: 'Mode développement : pas de mise à jour automatique.',
+  }[u.state] || (u.auto ? 'Lumen se met à jour tout seul.' : 'Lumen te prévient quand une nouvelle version sort.');
+}
+function updatePill() {
+  const u = state.update;
+  if (u.state === 'ready') return `<button class="update-pill ready" data-update>${icon('arrowUp', 14)}<span>Redémarrer pour passer en ${esc(u.version)}</span></button>`;
+  if (u.state === 'manual') return `<button class="update-pill" data-update>${icon('download', 14)}<span>Version ${esc(u.version)} disponible</span></button>`;
+  return '';
+}
+api.on('update', u => {
+  const before = state.update.state;
+  state.update = u;
+  if (u.state === 'ready' && before !== 'ready') toast('Mise à jour prête', `Lumen ${u.version} s’installera quand tu redémarreras le launcher.`, 'ok');
+  if (u.state === 'manual' && before !== 'manual') toast('Nouvelle version de Lumen', `La version ${u.version} est sortie : clique sur la pastille en bas à gauche.`, 'info');
+  renderSidebar();
+  const d = $('#up-desc');
+  if (d) d.textContent = updateText();
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#up-check')) return;
+  const u = await api.call('update:check').catch(err => ({ state: 'error', error: err.message }));
+  state.update = { ...state.update, ...u };
+  const d = $('#up-desc');
+  if (d) d.textContent = updateText();
+});
+
 /* ---------- Raccourcis clavier ---------- */
 document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
@@ -1310,12 +1375,13 @@ document.addEventListener('keydown', e => {
     closeMenu();
   }
   if (!mod) return;
-  if (e.key === 'n') { e.preventDefault(); openCreator(); }
+  if (e.key === 'n') { e.preventDefault(); if (state.view.startsWith('bedrock') && state.bedrockStatus && state.bedrockStatus.supported) openBedrockCreator(); else openCreator(); }
   if (e.key === 'f') { e.preventDefault(); const s = $('#toolbar input, #view .search input'); if (s) s.focus(); }
   if (e.key === ',') { e.preventDefault(); go('settings'); }
   if (e.key === '1') go('library');
   if (e.key === '2') go('servers');
   if (e.key === '3') go('discover');
+  if (e.key === '4') go('bedrock');
 });
 
 /* ---------- Démarrage ---------- */
@@ -1325,7 +1391,7 @@ window.addEventListener('DOMContentLoaded', async function boot() {
   [state.info, state.settings] = await Promise.all([api.call('app:info'), api.call('settings:get')]);
   document.body.classList.toggle('reduce-motion', !!state.settings.reduceMotion);
   applyTheme();
-  await Promise.all([loadInstances(), loadAccounts(), loadServers()]);
+  await Promise.all([loadInstances(), loadAccounts(), loadServers(), loadBedrock(), api.call('update:state').then(u => { state.update = u; }).catch(() => {})]);
   render();
   getVersions().catch(() => {}); // précharge la liste des versions
 });

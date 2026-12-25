@@ -35,6 +35,10 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 |---|---|
 | <img src="docs/serveur-console.png" alt="Console serveur"> | <img src="docs/reglages-sombre.png" alt="Réglages sombres"> |
 
+| Instances Bedrock | Packs d'une instance Bedrock |
+|---|---|
+| <img src="docs/bedrock.png" alt="Instances Bedrock"> | <img src="docs/bedrock-packs.png" alt="Packs Bedrock"> |
+
 ## 🎮 Fonctionnalités
 
 ### Instances
@@ -58,7 +62,15 @@ Lumen reprend ce qui fait la force de Prism Launcher (instances séparées, mod 
 - Plugins et mods compatibles serveur depuis Modrinth
 - Bouton **Rejoindre** : lance Minecraft et te connecte directement
 
+### Minecraft Bedrock (Windows)
+- Instances **Bedrock séparées des instances Java**, chacune avec ses mondes, add-ons, packs de textures et réglages
+- Import d'un clic (ou glisser-déposer) des **.mcaddon, .mcpack, .mcworld et .mctemplate** : tout est rangé au bon endroit
+- Activation des add-ons monde par monde, et des packs de textures pour tous les mondes
+- Export des mondes en .mcworld, édition normale ou **Preview**
+- Lumen lance ton Bedrock acheté (Store ou app Xbox) avec l'instance choisie, puis remet tes données habituelles en place à la fermeture du jeu
+
 ### Le reste
+- **Mise à jour automatique** : l'installateur Windows et l'AppImage Linux se mettent à jour tout seuls, les autres versions te préviennent
 - **Java automatique** : la bonne version (8, 17, 21…) est téléchargée toute seule
 - **Comptes Microsoft** (fenêtre officielle, jeton chiffré sur ton PC) et comptes hors ligne
 - Thème auto, clair ou sombre, couleur d'accent et fond d'écran au choix
@@ -98,7 +110,7 @@ Toutes les versions sont sur la page [Releases](https://github.com/haywox/lumen-
 | `Ctrl + N` | Nouvelle instance |
 | `Ctrl + F` | Rechercher |
 | `Ctrl + ,` | Réglages |
-| `Ctrl + 1 / 2 / 3` | Bibliothèque / Serveurs / Découvrir |
+| `Ctrl + 1 / 2 / 3 / 4` | Java / Serveurs / Découvrir / Bedrock |
 | Double-clic sur une instance | Jouer |
 | Clic droit | Menu rapide |
 

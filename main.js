@@ -16,6 +16,7 @@ const modrinth = require('./src/main/modrinth');
 const java = require('./src/main/java');
 const { launch } = require('./src/main/launch');
 const servers = require('./src/main/servers');
+const bedrock = require('./src/main/bedrock');
 const { spawn } = require('child_process');
 
 const DEFAULT_SETTINGS = {
@@ -405,3 +406,115 @@ handle('servers:start', async id => {
     throw e;
   }
 });
+
+// --- Bedrock (Windows) ---
+// Une seule instance Bedrock peut tourner à la fois (le jeu ne s'ouvre qu'une fois).
+let bedrockSession = null; // { id, start, phase: 'starting' | 'running' | 'restoring' }
+
+function bedrockState() {
+  return bedrockSession ? { id: bedrockSession.id, phase: bedrockSession.phase } : null;
+}
+function sendBedrock(extra = {}) { send('bedrock', { session: bedrockState(), ...extra }); }
+
+// Surveille le jeu jusqu'à sa fermeture, puis remet les données en place
+async function watchBedrock() {
+  const s = bedrockSession;
+  while (bedrockSession === s && await bedrock.isGameRunning()) await new Promise(r => setTimeout(r, 3000));
+  if (bedrockSession !== s) return;
+  s.phase = 'restoring';
+  sendBedrock();
+  try {
+    await bedrock.restore();
+    const inst = bedrock.get(s.id);
+    bedrock.update(s.id, { playTime: (inst.playTime || 0) + Math.round((Date.now() - s.start) / 1000) });
+    bedrockSession = null;
+    sendBedrock({ event: 'closed', id: s.id });
+  } catch (e) {
+    bedrockSession = null;
+    sendBedrock({ event: 'error', id: s.id, error: `Remise en place impossible : ${e.message}. Lumen réessaiera au prochain démarrage.` });
+  }
+}
+
+handle('bedrock:status', () => ({ ...bedrock.status(), session: bedrockState() }));
+handle('bedrock:list', () => bedrock.list());
+handle('bedrock:get', id => bedrock.get(id));
+handle('bedrock:create', data => bedrock.create(data));
+handle('bedrock:update', (id, patch) => bedrock.update(id, patch));
+handle('bedrock:duplicate', id => bedrock.duplicate(id));
+handle('bedrock:delete', async id => { await shell.trashItem(bedrock.remove(id)); });
+handle('bedrock:openFolder', (id, part = 'user') => shell.openPath(bedrock.liveDir(id, part === 'shared' ? 'shared' : 'user')));
+handle('bedrock:packs', id => bedrock.listPacks(id));
+handle('bedrock:removePack', (id, folder) => bedrock.removePack(id, folder));
+handle('bedrock:setGlobal', (id, uuid, on) => bedrock.setGlobal(id, uuid, on));
+handle('bedrock:worlds', id => bedrock.listWorlds(id));
+handle('bedrock:setWorldPack', (id, world, uuid, on) => bedrock.setWorldPack(id, world, uuid, on));
+handle('bedrock:deleteWorld', async (id, world) => {
+  if (bedrockSession && bedrockSession.id === id) throw new Error('Ferme le jeu avant de supprimer un monde');
+  await shell.trashItem(bedrock.removeWorld(id, world));
+});
+handle('bedrock:exportWorld', async (id, world, name) => {
+  const r = await dialog.showSaveDialog(win, { title: 'Exporter le monde', defaultPath: `${String(name || 'monde').replace(/[\\/:*?"<>|]/g, '')}.mcworld`, filters: [{ name: 'Monde Bedrock', extensions: ['mcworld'] }] });
+  if (r.canceled || !r.filePath) return false;
+  bedrock.exportWorld(id, world, r.filePath);
+  shell.showItemInFolder(r.filePath);
+  return true;
+});
+handle('bedrock:importFiles', (id, files) => bedrock.importFiles(id, files));
+handle('bedrock:pickImport', async id => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Ajouter des add-ons, packs ou mondes',
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Fichiers Bedrock', extensions: ['mcaddon', 'mcpack', 'mcworld', 'mctemplate', 'zip'] }],
+  });
+  if (r.canceled || !r.filePaths.length) return [];
+  return bedrock.importFiles(id, r.filePaths);
+});
+
+handle('bedrock:play', async id => {
+  if (bedrockSession) throw new Error('Une instance Bedrock est déjà en cours');
+  if (await bedrock.isGameRunning()) throw new Error('Minecraft Bedrock est déjà ouvert : ferme-le d’abord pour changer d’instance.');
+  const inst = bedrock.get(id);
+  bedrockSession = { id, start: Date.now(), phase: 'starting' };
+  sendBedrock();
+  try {
+    await bedrock.activate(id);
+    let started = false;
+    for (const uri of bedrock.launchUris(inst.edition)) {
+      try { await shell.openExternal(uri); } catch { continue; }
+      started = await bedrock.waitFor(() => bedrock.isGameRunning(), 45000);
+      if (started) break;
+    }
+    if (!started) throw new Error(`${bedrock.EDITIONS[inst.edition].name} ne s'est pas ouvert. Vérifie qu'il est installé et que tu peux le lancer depuis le menu Démarrer.`);
+    bedrockSession.phase = 'running';
+    bedrockSession.start = Date.now();
+    bedrock.update(id, { lastPlayed: Date.now() });
+    sendBedrock({ event: 'started', id });
+    watchBedrock();
+    return true;
+  } catch (e) {
+    await bedrock.restore().catch(() => {});
+    bedrockSession = null;
+    sendBedrock();
+    throw e;
+  }
+});
+
+// Au démarrage : si Lumen a été fermé pendant une partie Bedrock, on reprend la surveillance ou on remet tout en place
+app.whenReady().then(async () => {
+  const st = bedrock.status();
+  if (!st.supported || !st.active) return;
+  if (await bedrock.isGameRunning()) {
+    bedrockSession = { id: st.active.instanceId, start: st.active.since || Date.now(), phase: 'running' };
+    watchBedrock();
+  } else {
+    await bedrock.restore().catch(e => console.error('bedrock restore', e));
+  }
+});
+
+// --- Mises à jour de Lumen ---
+const updater = require('./src/main/updater');
+app.whenReady().then(() => updater.init(send));
+handle('update:state', () => updater.getState());
+handle('update:check', () => updater.check(true));
+handle('update:install', () => updater.install());
+handle('update:openPage', () => shell.openExternal(updater.getState().url || updater.RELEASES_URL));

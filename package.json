@@ -1,7 +1,7 @@
 {
   "name": "lumen-launcher",
   "productName": "Lumen Launcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Un launcher Minecraft élégant inspiré de macOS : instances, mods, modpacks, comptes Microsoft.",
   "main": "main.js",
   "author": {
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
+    "electron-updater": "^6.8.11",
     "msmc": "^5.0.5"
   },
   "devDependencies": {
@@ -114,7 +115,15 @@
     },
     "deb": {
       "artifactName": "Lumen-Launcher-Linux.deb"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "haywox",
+        "repo": "lumen-launcher",
+        "releaseType": "release"
+      }
+    ]
   },
   "repository": {
     "type": "git",
